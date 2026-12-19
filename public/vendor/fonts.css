@@ -1,0 +1,15 @@
+/* Latin subsets of the Google Fonts files, hosted here so the app works offline */
+@font-face {
+  font-family: 'EB Garamond';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('fonts/eb-garamond.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Mate SC';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/mate-sc.woff2') format('woff2');
+}

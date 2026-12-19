@@ -121,11 +121,38 @@ window.onload = (function(){
         }
     }
 
-    // when the songs are done transitioning, hide the staging one
+    // when the songs are done transitioning, empty the staging one
+    // (otherwise the page stays as tall as the previous song and scrolls into blank space)
     document.querySelectorAll('.song').forEach(song =>{
         song.addEventListener('transitionend', function(){
-            //if(this.classList.contains('staging')) this.classList.add('d-none');
+            if(!this.classList.contains('staging')) return;
+            this.querySelector('.song-title').textContent = '';
+            this.querySelector('.song-lyrics').textContent = '';
         });
     });
+
+    // keep the screen on while the carols are open
+    // the browser drops the lock whenever the page is hidden, so ask again when it comes back
+    // some browsers only allow this after a tap, so also try on each tap until it's granted
+    var wakeLock = null;
+    async function keepScreenOn(){
+        if(!('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+        if(wakeLock && !wakeLock.released) return;
+        try {
+            wakeLock = await navigator.wakeLock.request('screen');
+        } catch(e) {
+            // refused (low battery, for example): the screen just dims as usual
+        }
+    }
+    keepScreenOn();
+    document.addEventListener('visibilitychange', keepScreenOn);
+    document.addEventListener('click', keepScreenOn);
+
+    // save everything on the device so the carols work without a signal
+    if('serviceWorker' in navigator){
+        navigator.serviceWorker.register('/sw.js').catch(function(e){
+            console.error('Offline support unavailable:', e);
+        });
+    }
 
 })();
